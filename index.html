@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Cobrinha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Press Start 2P', cursive;
+        }
+        /* Custom styles for better focus and transitions */
+        .setting-item, button {
+            transition: all 0.2s ease-in-out;
+        }
+        .setting-item:hover, button:hover {
+            transform: scale(1.05);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4ade80; /* green-400 */
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4ade80;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        input[type="color"] {
+        	-webkit-appearance: none;
+        	-moz-appearance: none;
+        	appearance: none;
+        	width: 100%;
+        	height: 40px;
+        	background-color: transparent;
+        	border: none;
+        	cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch {
+        	border-radius: 8px;
+        	border: 2px solid #4a5568;
+        }
+        input[type="color"]::-moz-color-swatch {
+        	border-radius: 8px;
+        	border: 2px solid #4a5568;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-green-400 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8">
+        <!-- Painel de Configurações -->
+        <div class="w-full lg:w-1/3 bg-gray-800 p-6 rounded-xl border-4 border-gray-700 shadow-lg">
+            <h1 class="text-3xl text-center mb-6 border-b-4 border-gray-700 pb-4">SNAKE</h1>
+            <div class="space-y-4">
+                <!-- Scores -->
+                <div class="flex justify-between text-lg">
+                    <span>PONTOS:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="flex justify-between text-lg">
+                    <span>RECORDE:</span>
+                    <span id="highScore">0</span>
+                </div>
+
+                <!-- Configurações do Jogo -->
+                <h2 class="text-xl pt-4 text-center">OPÇÕES</h2>
+                <div class="setting-item bg-gray-900 p-3 rounded-lg">
+                    <label for="gridSize" class="block mb-2">GRADE: <span id="gridSizeValue">20</span>x<span id="gridSizeValue2">20</span></label>
+                    <input type="range" id="gridSize" min="15" max="40" value="20" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div class="setting-item bg-gray-900 p-3 rounded-lg">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="enableEnemies" class="w-5 h-5 text-green-500 bg-gray-700 border-gray-600 rounded focus:ring-green-600 ring-offset-gray-800 focus:ring-2">
+                        <label for="enableEnemies" class="ml-3 text-sm font-medium">ATIVAR INIMIGOS</label>
+                    </div>
+                    <select id="enemyDifficulty" disabled class="mt-2 w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2.5 disabled:opacity-50">
+                        <option value="easy">FÁCIL</option>
+                        <option value="normal">NORMAL</option>
+                        <option value="hard">DIFÍCIL</option>
+                    </select>
+                </div>
+                <div class="setting-item bg-gray-900 p-3 rounded-lg">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="enableObstacles" class="w-5 h-5 text-green-500 bg-gray-700 border-gray-600 rounded focus:ring-green-600 ring-offset-gray-800 focus:ring-2">
+                        <label for="enableObstacles" class="ml-3 text-sm font-medium">ATIVAR OBSTÁCULOS</label>
+                    </div>
+                    <select id="obstacleDifficulty" disabled class="mt-2 w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-green-500 focus:border-green-500 block p-2.5 disabled:opacity-50">
+                        <option value="easy">FÁCIL</option>
+                        <option value="normal">NORMAL</option>
+                        <option value="hard">DIFÍCIL</option>
+                    </select>
+                </div>
+                 <div class="setting-item bg-gray-900 p-3 rounded-lg">
+                    <label for="snakeColor" class="block mb-2 text-sm font-medium">COR DA COBRA</label>
+                    <input type="color" id="snakeColor" value="#48bb78">
+                </div>
+
+
+                 <!-- Botão de Iniciar -->
+                <button id="startButton" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-gray-900 font-bold py-3 px-4 rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-75">INICIAR JOGO</button>
+                 <div class="text-center text-xs text-gray-400 pt-4">
+                    <p>W,A,S,D = MOVER</p>
+                    <p>P = PAUSAR</p>
+                    <p>ESPAÇO = CONTINUAR</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do Jogo -->
+        <div class="w-full lg:w-2/3 flex items-center justify-center">
+            <div id="game-container" class="relative bg-black border-8 border-gray-700 rounded-lg overflow-hidden" style="width: 600px; height: 600px;">
+                <canvas id="gameCanvas"></canvas>
+                <!-- Telas sobrepostas -->
+                <div id="gameOverScreen" class="absolute inset-0 bg-black bg-opacity-75 flex flex-col items-center justify-center text-center hidden">
+                    <h2 class="text-5xl text-red-500">FIM DE JOGO</h2>
+                    <p class="text-xl mt-4">PONTUAÇÃO FINAL: <span id="finalScore">0</span></p>
+                    <button id="restartButton" class="mt-8 bg-green-600 hover:bg-green-700 text-gray-900 font-bold py-3 px-6 rounded-lg text-lg">REINICIAR</button>
+                </div>
+                 <div id="pauseScreen" class="absolute inset-0 bg-black bg-opacity-75 flex flex-col items-center justify-center text-center hidden">
+                    <h2 class="text-5xl text-yellow-400">PAUSADO</h2>
+                    <p class="text-xl mt-4">PRESSIONE ESPAÇO PARA CONTINUAR</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos da UI
+            const scoreEl = document.getElementById('score');
+            const highScoreEl = document.getElementById('highScore');
+            const finalScoreEl = document.getElementById('finalScore');
+            const startButton = document.getElementById('startButton');
+            const restartButton = document.getElementById('restartButton');
+            const gameOverScreen = document.getElementById('gameOverScreen');
+            const pauseScreen = document.getElementById('pauseScreen');
+            const gameContainer = document.getElementById('game-container');
+
+            // Configurações
+            const gridSizeInput = document.getElementById('gridSize');
+            const gridSizeValueEl = document.getElementById('gridSizeValue');
+            const gridSizeValueEl2 = document.getElementById('gridSizeValue2');
+            const enableEnemiesCheck = document.getElementById('enableEnemies');
+            const enemyDifficultySelect = document.getElementById('enemyDifficulty');
+            const enableObstaclesCheck = document.getElementById('enableObstacles');
+            const obstacleDifficultySelect = document.getElementById('obstacleDifficulty');
+            const snakeColorInput = document.getElementById('snakeColor');
+
+            // Canvas
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Estado do Jogo
+            let gridSize = 20;
+            let snake, food, direction, score, highScore, gameLoop, isPaused, isGameOver;
+            let enemies, obstacles;
+            let snakeColor = '#48bb78';
+
+            // Variáveis de controle de direção para evitar auto-colisão
+            let dx = 1, dy = 0;
+            let nextDx = 1, nextDy = 0;
+
+            function initGameVariables() {
+                // Configurações do jogo
+                gridSize = parseInt(gridSizeInput.value);
+                
+                // Cobra
+                const startX = Math.floor(gridSize / 4);
+                const startY = Math.floor(gridSize / 2);
+                snake = [{ x: startX, y: startY }, { x: startX - 1, y: startY }, { x: startX - 2, y: startY }];
+                
+                // Direção
+                dx = 1; dy = 0;
+                nextDx = 1; nextDy = 0;
+                
+                // Outras variáveis
+                score = 0;
+                isPaused = false;
+                isGameOver = false;
+
+                // Inicializa arrays para evitar erros de referência
+                obstacles = [];
+                enemies = [];
+
+                // Gera Obstáculos
+                if (enableObstaclesCheck.checked) {
+                    generateObstacles();
+                }
+
+                // Gera Inimigos
+                if (enableEnemiesCheck.checked) {
+                    generateEnemies();
+                }
+                
+                // Gera Comida
+                generateFood();
+
+                // UI
+                scoreEl.textContent = score;
+                gameOverScreen.classList.add('hidden');
+                pauseScreen.classList.add('hidden');
+            }
+            
+            function setupCanvas() {
+                const size = Math.min(gameContainer.clientWidth, gameContainer.clientHeight, 600);
+                canvas.width = size;
+                canvas.height = size;
+            }
+
+            function loadHighScore() {
+                highScore = localStorage.getItem('snakeHighScore') || 0;
+                highScoreEl.textContent = highScore;
+            }
+
+            function saveHighScore() {
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('snakeHighScore', highScore);
+                    highScoreEl.textContent = highScore;
+                }
+            }
+
+            function isCellOccupied(x, y, checkSnakeBody = true) {
+                const snakeBody = checkSnakeBody ? snake : snake.slice(1);
+                return snakeBody.some(segment => segment.x === x && segment.y === y) ||
+                       (food && food.x === x && food.y === y) ||
+                       enemies.some(enemy => enemy.x === x && enemy.y === y) ||
+                       obstacles.some(obs => obs.x === x && obs.y === y);
+            }
+
+            function generateFood() {
+                let foodX, foodY;
+                do {
+                    foodX = Math.floor(Math.random() * gridSize);
+                    foodY = Math.floor(Math.random() * gridSize);
+                } while (isCellOccupied(foodX, foodY));
+                food = { x: foodX, y: foodY };
+            }
+
+            function generateObstacles() {
+                const difficulty = obstacleDifficultySelect.value;
+                const obstacleCount = { 'easy': Math.floor(gridSize * 0.2), 'normal': Math.floor(gridSize * 0.5), 'hard': gridSize }[difficulty];
+                
+                for (let i = 0; i < obstacleCount; i++) {
+                    let obsX, obsY;
+                     do {
+                        obsX = Math.floor(Math.random() * gridSize);
+                        obsY = Math.floor(Math.random() * gridSize);
+                    } while (isCellOccupied(obsX, obsY) || (obsX > gridSize/4 - 2 && obsX < gridSize/4 + 4)); // Não gerar perto do início da cobra
+                    obstacles.push({ x: obsX, y: obsY });
+                }
+            }
+
+            function generateEnemies() {
+                 const difficulty = enemyDifficultySelect.value;
+                 const enemyCount = { 'easy': 1, 'normal': 2, 'hard': 3 }[difficulty];
+
+                for (let i = 0; i < enemyCount; i++) {
+                    let enemyX, enemyY;
+                    do {
+                        enemyX = Math.floor(Math.random() * gridSize);
+                        enemyY = Math.floor(Math.random() * gridSize);
+                    } while (isCellOccupied(enemyX, enemyY));
+                    enemies.push({ x: enemyX, y: enemyY });
+                }
+            }
+            
+            // Funções auxiliares de desenho
+            function darkenColor(hex, percent) {
+                hex = hex.replace(/^#/, '');
+                let r = parseInt(hex.substring(0, 2), 16);
+                let g = parseInt(hex.substring(2, 4), 16);
+                let b = parseInt(hex.substring(4, 6), 16);
+                r = Math.floor(r * (1 - percent / 100));
+                g = Math.floor(g * (1 - percent / 100));
+                b = Math.floor(b * (1 - percent / 100));
+                const toHex = c => ('0' + c.toString(16)).slice(-2);
+                return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+            }
+            
+            function drawEnemy(cellX, cellY, cellSize) {
+                const x = cellX * cellSize;
+                const y = cellY * cellSize;
+                ctx.fillStyle = '#f6e05e'; // yellow-300
+                ctx.beginPath();
+                ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize / 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#2d3748'; // gray-800
+                ctx.beginPath();
+                ctx.arc(x + cellSize / 3, y + cellSize / 3, cellSize / 8, 0, Math.PI * 2); 
+                ctx.arc(x + cellSize * 2/3, y + cellSize / 3, cellSize / 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawObstacle(cellX, cellY, cellSize) {
+                const x = cellX * cellSize;
+                const y = cellY * cellSize;
+                ctx.fillStyle = '#718096'; // gray-500
+                ctx.strokeStyle = '#4a5568'; // gray-600
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x + cellSize * 0.2, y + cellSize * 0.1);
+                ctx.lineTo(x + cellSize * 0.8, y + cellSize * 0.2);
+                ctx.lineTo(x + cellSize * 0.9, y + cellSize * 0.8);
+                ctx.lineTo(x + cellSize * 0.2, y + cellSize * 0.9);
+                ctx.lineTo(x + cellSize * 0.1, y + cellSize * 0.4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+
+            function draw() {
+                const cellSize = canvas.width / gridSize;
+                
+                // Fundo
+                ctx.fillStyle = '#1a202c'; // gray-900
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Obstáculos
+                obstacles.forEach(obs => drawObstacle(obs.x, obs.y, cellSize));
+
+                // Comida
+                ctx.fillStyle = '#f56565'; // red-500
+                ctx.beginPath();
+                const foodRadius = cellSize / 2.5;
+                ctx.arc(food.x * cellSize + cellSize/2, food.y * cellSize + cellSize/2, foodRadius, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Inimigos
+                enemies.forEach(enemy => drawEnemy(enemy.x, enemy.y, cellSize));
+
+                // Cobra
+                const bodyColor = darkenColor(snakeColor, 20);
+                snake.forEach((segment, index) => {
+                    ctx.fillStyle = index === 0 ? snakeColor : bodyColor;
+                    ctx.fillRect(segment.x * cellSize, segment.y * cellSize, cellSize, cellSize);
+                });
+            }
+            
+            function moveSnake() {
+                dx = nextDx;
+                dy = nextDy;
+                const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+                snake.unshift(head);
+
+                if (head.x === food.x && head.y === food.y) {
+                    score++;
+                    scoreEl.textContent = score;
+                    generateFood();
+                } else {
+                    snake.pop();
+                }
+            }
+
+            function moveEnemies() {
+                const snakeHead = snake[0];
+                const difficulty = enemyDifficultySelect.value;
+                const moveChance = { 'easy': 0.7, 'normal': 0.8, 'hard': 0.9 }[difficulty]; // Chance de se mover (para ser mais lento que a cobra)
+                const intelligence = { 'easy': 0.4, 'normal': 0.6, 'hard': 0.8 }[difficulty]; // Chance de fazer um movimento inteligente
+
+                enemies.forEach(enemy => {
+                    // Define se o inimigo se move neste frame
+                    if (Math.random() > moveChance) {
+                        return; // Pula o movimento para este inimigo neste frame
+                    }
+
+                    let moveX = 0;
+                    let moveY = 0;
+
+                    if (Math.random() < intelligence) { // Movimento inteligente (sem diagonais)
+                        const diffX = snakeHead.x - enemy.x;
+                        const diffY = snakeHead.y - enemy.y;
+
+                        // Prioriza o eixo com maior distância para se aproximar mais rápido
+                        if (Math.abs(diffX) > Math.abs(diffY)) {
+                            moveX = Math.sign(diffX);
+                        } else if (Math.abs(diffY) > Math.abs(diffX)) {
+                            moveY = Math.sign(diffY);
+                        } else { // Se a distância é igual, escolhe um eixo aleatoriamente
+                            if (Math.random() < 0.5) {
+                                moveX = Math.sign(diffX);
+                            } else {
+                                moveY = Math.sign(diffY);
+                            }
+                        }
+                    } else { // Movimento aleatório (apenas cardeal)
+                        const rand = Math.random();
+                        if (rand < 0.25) moveX = 1;
+                        else if (rand < 0.5) moveX = -1;
+                        else if (rand < 0.75) moveY = 1;
+                        else moveY = -1;
+                    }
+
+                    const nextX = enemy.x + moveX;
+                    const nextY = enemy.y + moveY;
+
+                    // A verificação de colisão evita que eles se sobreponham ou saiam do mapa
+                    if (!obstacles.some(obs => obs.x === nextX && obs.y === nextY) &&
+                        !enemies.some(e => e !== enemy && e.x === nextX && e.y === nextY) &&
+                        nextX >= 0 && nextX < gridSize && nextY >= 0 && nextY < gridSize) {
+                        enemy.x = nextX;
+                        enemy.y = nextY;
+                    }
+                });
+            }
+
+            function checkCollisions() {
+                const head = snake[0];
+
+                if (head.x < 0 || head.x >= gridSize || head.y < 0 || head.y >= gridSize) return true;
+                for (let i = 1; i < snake.length; i++) {
+                    if (head.x === snake[i].x && head.y === snake[i].y) return true;
+                }
+                if (obstacles.some(obs => obs.x === head.x && obs.y === head.y)) return true;
+                if (enemies.some(enemy => enemy.x === head.x && enemy.y === head.y)) return true;
+
+                return false;
+            }
+
+            function mainLoop() {
+                if (isPaused || isGameOver) return;
+                
+                if (checkCollisions()) {
+                    gameOver();
+                    return;
+                }
+
+                moveSnake();
+                if (enableEnemiesCheck.checked) {
+                    moveEnemies();
+                }
+
+                draw();
+            }
+
+            function gameOver() {
+                isGameOver = true;
+                clearInterval(gameLoop);
+                saveHighScore();
+                finalScoreEl.textContent = score;
+                gameOverScreen.classList.remove('hidden');
+                disableSettings(false);
+            }
+
+            function startGame() {
+                setupCanvas();
+                initGameVariables();
+                draw();
+                isGameOver = false;
+                disableSettings(true);
+                clearInterval(gameLoop);
+                gameLoop = setInterval(mainLoop, 150 - (gridSize * 1.5));
+            }
+            
+            function togglePause(forceUnpause = false) {
+                if (isGameOver) return;
+                
+                isPaused = forceUnpause ? false : !isPaused;
+
+                if (isPaused) {
+                    pauseScreen.classList.remove('hidden');
+                } else {
+                    pauseScreen.classList.add('hidden');
+                }
+            }
+            
+            function disableSettings(disabled) {
+                gridSizeInput.disabled = disabled;
+                enableEnemiesCheck.disabled = disabled;
+                enableObstaclesCheck.disabled = disabled;
+                snakeColorInput.disabled = disabled;
+                if(disabled) {
+                    enemyDifficultySelect.disabled = true;
+                    obstacleDifficultySelect.disabled = true;
+                } else {
+                    enemyDifficultySelect.disabled = !enableEnemiesCheck.checked;
+                    obstacleDifficultySelect.disabled = !enableObstaclesCheck.checked;
+                }
+            }
+            
+            // Event Listeners
+            window.addEventListener('keydown', e => {
+                if (isGameOver) return;
+
+                switch (e.key.toLowerCase()) {
+                    case 'w': case 'arrowup':
+                        if (dy === 0) { nextDx = 0; nextDy = -1; }
+                        break;
+                    case 's': case 'arrowdown':
+                        if (dy === 0) { nextDx = 0; nextDy = 1; }
+                        break;
+                    case 'a': case 'arrowleft':
+                        if (dx === 0) { nextDx = -1; nextDy = 0; }
+                        break;
+                    case 'd': case 'arrowright':
+                        if (dx === 0) { nextDx = 1; nextDy = 0; }
+                        break;
+                    case 'p':
+                        togglePause();
+                        break;
+                    case ' ':
+                        e.preventDefault();
+                        if(isPaused) togglePause(true);
+                        break;
+                }
+            });
+
+            startButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', () => {
+                gameOverScreen.classList.add('hidden');
+                startGame();
+            });
+
+            gridSizeInput.addEventListener('input', (e) => {
+                gridSizeValueEl.textContent = e.target.value;
+                gridSizeValueEl2.textContent = e.target.value;
+            });
+            
+            enableEnemiesCheck.addEventListener('change', (e) => {
+                enemyDifficultySelect.disabled = !e.target.checked;
+            });
+
+            enableObstaclesCheck.addEventListener('change', (e) => {
+                obstacleDifficultySelect.disabled = !e.target.checked;
+            });
+
+            snakeColorInput.addEventListener('input', (e) => {
+                snakeColor = e.target.value;
+            });
+            
+            window.addEventListener('resize', setupCanvas);
+
+            // Inicialização
+            loadHighScore();
+            setupCanvas();
+            disableSettings(false);
+        });
+    </script>
+</body>
+</html>
