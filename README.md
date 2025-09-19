@@ -2,6 +2,9 @@
 
 Um clone moderno do clássico **Snake**, feito em HTML5 Canvas com estilização via Tailwind e tipografia retrô (Press Start 2P). Inclui painel de configurações, dificuldade para inimigos e obstáculos, seleção de cor da cobra e sistema de recorde local (localStorage).
 
+**Jogue agora (GitHub Pages):** https://micdog22.github.io/Jogo-Snake/
+
+
 ## Demonstração local
 
 1. Faça o download do ZIP deste repositório (ou clone).
