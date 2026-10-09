@@ -1,4 +1,4 @@
-# Jogo da Cobrinha (Snake) – HTML5 + Canvas + Tailwind
+# Jogo da Cobrinha (Snake): HTML5 + Canvas + Tailwind
 
 Um clone moderno do clássico **Snake**, feito em HTML5 Canvas com estilização via Tailwind e tipografia retrô (Press Start 2P). Inclui painel de configurações, dificuldade para inimigos e obstáculos, seleção de cor da cobra e sistema de recorde local (localStorage).
 
